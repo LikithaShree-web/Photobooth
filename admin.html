@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhotoBooth Admin Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      color: #667eea;
+      font-size: 28px;
+    }
+
+    .logout-btn {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .logout-btn:hover {
+      background: #ff5252;
+    }
+
+    .login-container {
+      max-width: 400px;
+      margin: 100px auto;
+      background: white;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .login-container h2 {
+      color: #667eea;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .login-btn:hover {
+      background: #5568d3;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      color: #666;
+      font-size: 14px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .stat-card .number {
+      font-size: 36px;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      border: none;
+      background: #e0e0e0;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .tab-btn.active {
+      background: #667eea;
+      color: white;
+    }
+
+    .tab-btn:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    .tab-content {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    table th {
+      background: #667eea;
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: bold;
+    }
+
+    table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    table tr:hover {
+      background: #f5f5f5;
+    }
+
+    .delete-btn {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .delete-btn:hover {
+      background: #ff5252;
+    }
+
+    .toggle-btn {
+      background: #4ecdc4;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      margin-right: 5px;
+    }
+
+    .toggle-btn:hover {
+      background: #45b7aa;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .status-public {
+      background: #c8e6c9;
+      color: #2e7d32;
+    }
+
+    .status-private {
+      background: #ffccbc;
+      color: #d84315;
+    }
+
+    .photo-thumb {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      max-width: 600px;
+      width: 90%;
+      position: relative;
+    }
+
+    .modal-content img {
+      max-width: 100%;
+      height: auto;
+      margin-bottom: 15px;
+      border-radius: 5px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 30px;
+      cursor: pointer;
+      color: #667eea;
+    }
+
+    .error {
+      background: #ffebee;
+      color: #c62828;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Login Section -->
+    <div id="loginSection">
+      <div class="login-container">
+        <h2>Admin Dashboard Login</h2>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" required>
+          </div>
+          <div id="loginError" class="error" style="display: none;"></div>
+          <button type="submit" class="login-btn">Login</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection" style="display: none;">
+      <div class="header">
+        <h1>📊 PhotoBooth Admin Dashboard</h1>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+
+      <!-- Statistics -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Total Users</h3>
+          <div class="number" id="totalUsers">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Photos</h3>
+          <div class="number" id="totalPhotos">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Albums</h3>
+          <div class="number" id="totalAlbums">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Comments</h3>
+          <div class="number" id="totalComments">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Likes</h3>
+          <div class="number" id="totalLikes">-</div>
+        </div>
+        <div class="stat-card">
+          <h3>Public Photos</h3>
+          <div class="number" id="publicPhotos">-</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'users')">👥 Users</button>
+        <button class="tab-btn" onclick="switchTab(event, 'photos')">📷 Photos</button>
+        <button class="tab-btn" onclick="switchTab(event, 'albums')">📁 Albums</button>
+        <button class="tab-btn" onclick="switchTab(event, 'engagement')">💬 Engagement</button>
+      </div>
+
+      <!-- Users Tab -->
+      <div id="users" class="tab-content active">
+        <h2 style="margin-bottom: 20px;">Users Management</h2>
+        <div id="usersLoading" class="loading">
+          <div class="spinner"></div>
+          Loading users...
+        </div>
+        <div id="usersContent" style="display: none;"></div>
+      </div>
+
+      <!-- Photos Tab -->
+      <div id="photos" class="tab-content">
+        <h2 style="margin-bottom: 20px;">Photos Management</h2>
+        <div id="photosLoading" class="loading">
+          <div class="spinner"></div>
+          Loading photos...
+        </div>
+        <div id="photosContent" style="display: none;"></div>
+      </div>
+
+      <!-- Albums Tab -->
+      <div id="albums" class="tab-content">
+        <h2 style="margin-bottom: 20px;">Albums Management</h2>
+        <div id="albumsLoading" class="loading">
+          <div class="spinner"></div>
+          Loading albums...
+        </div>
+        <div id="albumsContent" style="display: none;"></div>
+      </div>
+
+      <!-- Engagement Tab -->
+      <div id="engagement" class="tab-content">
+        <h2 style="margin-bottom: 20px;">Engagement Stats</h2>
+        <div id="engagementLoading" class="loading">
+          <div class="spinner"></div>
+          Loading engagement data...
+        </div>
+        <div id="engagementContent" style="display: none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Modal -->
+  <div id="imageModal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeModal()">&times;</span>
+      <img id="modalImage" src="" alt="Photo">
+      <p id="modalInfo"></p>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    let token = localStorage.getItem('adminToken');
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      if (token) {
+        showDashboard();
+        loadStats();
+        loadUsers();
+      }
+
+      document.getElementById('loginForm').addEventListener('submit', login);
+    });
+
+    // Login
+    async function login(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          token = data.token;
+          localStorage.setItem('adminToken', token);
+          showDashboard();
+          loadStats();
+          loadUsers();
+        } else {
+          document.getElementById('loginError').textContent = data.error || 'Login failed';
+          document.getElementById('loginError').style.display = 'block';
+        }
+      } catch (error) {
+        document.getElementById('loginError').textContent = 'Connection error: ' + error.message;
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+
+    // Logout
+    function logout() {
+      localStorage.removeItem('adminToken');
+      token = null;
+      document.getElementById('loginSection').style.display = 'block';
+      document.getElementById('dashboardSection').style.display = 'none';
+      document.getElementById('loginForm').reset();
+    }
+
+    // Show dashboard
+    function showDashboard() {
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('dashboardSection').style.display = 'block';
+    }
+
+    // Switch tabs
+    function switchTab(e, tab) {
+      e.preventDefault();
+      
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+      // Show selected tab
+      document.getElementById(tab).classList.add('active');
+      e.target.classList.add('active');
+
+      if (tab === 'photos' && document.getElementById('photosLoading').style.display !== 'none') {
+        loadPhotos();
+      } else if (tab === 'albums' && document.getElementById('albumsLoading').style.display !== 'none') {
+        loadAlbums();
+      } else if (tab === 'engagement' && document.getElementById('engagementLoading').style.display !== 'none') {
+        loadEngagement();
+      }
+    }
+
+    // Load stats
+    async function loadStats() {
+      try {
+        const response = await fetch(`${API_URL}/admin/stats`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await response.json();
+        document.getElementById('totalUsers').textContent = data.totalUsers;
+        document.getElementById('totalPhotos').textContent = data.totalPhotos;
+        document.getElementById('publicPhotos').textContent = data.publicPhotos;
+        
+        loadAdditionalStats();
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+
+    // Load additional stats
+    async function loadAdditionalStats() {
+      try {
+        // Get albums count
+        const albumsRes = await fetch(`${API_URL}/admin/albums`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        }).catch(() => null);
+        
+        const albums = albumsRes ? await albumsRes.json() : [];
+        document.getElementById('totalAlbums').textContent = albums.length || 0;
+
+        // Get comments count
+        const photosRes = await fetch(`${API_URL}/admin/photos`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        const photos = await photosRes.json();
+        let commentsCount = 0;
+        let likesCount = 0;
+        
+        for (let photo of photos) {
+          try {
+            const commentsResp = await fetch(`${API_URL}/engagement/${photo.id}/comments`);
+            const comments = await commentsResp.json();
+            commentsCount += comments.length;
+            
+            const likesResp = await fetch(`${API_URL}/engagement/${photo.id}/likes/count`);
+            const likes = await likesResp.json();
+            likesCount += likes.count || 0;
+          } catch (e) {}
+        }
+        
+        document.getElementById('totalComments').textContent = commentsCount;
+        document.getElementById('totalLikes').textContent = likesCount;
+      } catch (error) {
+        console.error('Error loading additional stats:', error);
+      }
+    }
+
+    // Load users
+    async function loadUsers() {
+      try {
+        const response = await fetch(`${API_URL}/admin/users`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const users = await response.json();
+        document.getElementById('usersLoading').style.display = 'none';
+
+        let html = '<table><tr><th>ID</th><th>Username</th><th>Email</th><th>Joined</th><th>Action</th></tr>';
+        users.forEach(user => {
+          html += `<tr>
+            <td>${user.id}</td>
+            <td>${user.username}</td>
+            <td>${user.email}</td>
+            <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+            <td><button class="delete-btn" onclick="deleteUser(${user.id})">Delete</button></td>
+          </tr>`;
+        });
+        html += '</table>';
+
+        document.getElementById('usersContent').innerHTML = html;
+        document.getElementById('usersContent').style.display = 'block';
+      } catch (error) {
+        document.getElementById('usersLoading').textContent = 'Error loading users: ' + error.message;
+      }
+    }
+
+    // Load photos
+    async function loadPhotos() {
+      try {
+        const response = await fetch(`${API_URL}/admin/photos`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const photos = await response.json();
+        document.getElementById('photosLoading').style.display = 'none';
+
+        let html = '<table><tr><th>Photo</th><th>Original Name</th><th>Uploaded By</th><th>Date</th><th>Status</th><th>Actions</th></tr>';
+        photos.forEach(photo => {
+          const status = photo.isPublic ? 'Public' : 'Private';
+          const statusClass = photo.isPublic ? 'status-public' : 'status-private';
+          html += `<tr>
+            <td><img src="${API_URL.replace('/api', '')}${photo.filePath}" class="photo-thumb" onclick="viewImage('${API_URL.replace('/api', '')}${photo.filePath}', '${photo.originalName}')"></td>
+            <td>${photo.originalName}</td>
+            <td>${photo.User ? photo.User.username : 'N/A'}</td>
+            <td>${new Date(photo.uploadedAt).toLocaleDateString()}</td>
+            <td><span class="status-badge ${statusClass}">${status}</span></td>
+            <td>
+              <button class="toggle-btn" onclick="togglePhotoPublic(${photo.id})">Toggle</button>
+              <button class="delete-btn" onclick="deletePhoto(${photo.id})">Delete</button>
+            </td>
+          </tr>`;
+        });
+        html += '</table>';
+
+        document.getElementById('photosContent').innerHTML = html;
+        document.getElementById('photosContent').style.display = 'block';
+      } catch (error) {
+        document.getElementById('photosLoading').textContent = 'Error loading photos: ' + error.message;
+      }
+    }
+
+    // Load albums
+    async function loadAlbums() {
+      try {
+        const response = await fetch(`${API_URL}/admin/albums`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        }).catch(() => null);
+
+        if (!response || !response.ok) {
+          document.getElementById('albumsLoading').textContent = 'Albums endpoint not yet available';
+          return;
+        }
+
+        const albums = await response.json();
+        document.getElementById('albumsLoading').style.display = 'none';
+
+        let html = '<table><tr><th>Album Name</th><th>Owner</th><th>Created</th><th>Status</th><th>Actions</th></tr>';
+        albums.forEach(album => {
+          const status = album.isPublic ? 'Public' : 'Private';
+          const statusClass = album.isPublic ? 'status-public' : 'status-private';
+          html += `<tr>
+            <td>${album.name}</td>
+            <td>${album.User ? album.User.username : 'N/A'}</td>
+            <td>${new Date(album.createdAt).toLocaleDateString()}</td>
+            <td><span class="status-badge ${statusClass}">${status}</span></td>
+            <td>
+              <button class="delete-btn" onclick="deleteAlbum(${album.id})">Delete</button>
+            </td>
+          </tr>`;
+        });
+        html += '</table>';
+
+        document.getElementById('albumsContent').innerHTML = html;
+        document.getElementById('albumsContent').style.display = 'block';
+      } catch (error) {
+        document.getElementById('albumsLoading').textContent = 'Error loading albums: ' + error.message;
+      }
+    }
+
+    // Load engagement stats
+    async function loadEngagement() {
+      try {
+        const photosRes = await fetch(`${API_URL}/admin/photos`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        const photos = await photosRes.json();
+        document.getElementById('engagementLoading').style.display = 'none';
+
+        let html = '';
+        let totalLikes = 0;
+        let totalComments = 0;
+
+        for (let photo of photos) {
+          try {
+            const likesRes = await fetch(`${API_URL}/engagement/${photo.id}/likes/count`);
+            const likes = await likesRes.json();
+            totalLikes += likes.count || 0;
+
+            const commentsRes = await fetch(`${API_URL}/engagement/${photo.id}/comments`);
+            const comments = await commentsRes.json();
+            totalComments += comments.length;
+
+            html += `<tr>
+              <td><img src="${API_URL.replace('/api', '')}${photo.filePath}" class="photo-thumb"></td>
+              <td>❤️ ${likes.count || 0}</td>
+              <td>💬 ${comments.length}</td>
+              <td>${new Date(photo.uploadedAt).toLocaleDateString()}</td>
+            </tr>`;
+          } catch (e) {}
+        }
+        
+        html = `<p style="margin-bottom: 20px;"><strong>Total Likes:</strong> ${totalLikes} | <strong>Total Comments:</strong> ${totalComments}</p>` + 
+               '<table><tr><th>Photo</th><th>Likes</th><th>Comments</th><th>Upload Date</th></tr>' + html + '</table>';
+
+        document.getElementById('engagementContent').innerHTML = html;
+        document.getElementById('engagementContent').style.display = 'block';
+      } catch (error) {
+        document.getElementById('engagementLoading').textContent = 'Error loading engagement data: ' + error.message;
+      }
+    }
+
+    // Delete user
+    async function deleteUser(id) {
+      if (!confirm('Delete this user and all their photos?')) return;
+
+      try {
+        const response = await fetch(`${API_URL}/admin/users/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (response.ok) {
+          alert('User deleted successfully');
+          loadUsers();
+          loadStats();
+        } else {
+          alert('Failed to delete user');
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    }
+
+    // Delete photo
+    async function deletePhoto(id) {
+      if (!confirm('Delete this photo?')) return;
+
+      try {
+        const response = await fetch(`${API_URL}/admin/photos/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (response.ok) {
+          alert('Photo deleted successfully');
+          loadPhotos();
+          loadStats();
+        } else {
+          alert('Failed to delete photo');
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    }
+
+    // Delete album
+    async function deleteAlbum(id) {
+      if (!confirm('Delete this album?')) return;
+
+      try {
+        const response = await fetch(`${API_URL}/admin/albums/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (response.ok) {
+          alert('Album deleted successfully');
+          loadAlbums();
+          loadStats();
+        } else {
+          alert('Failed to delete album');
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    }
+
+    // Toggle photo public
+    async function togglePhotoPublic(id) {
+      try {
+        const response = await fetch(`${API_URL}/admin/photos/${id}/toggle-public`, {
+          method: 'PUT',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (response.ok) {
+          loadPhotos();
+          loadStats();
+        } else {
+          alert('Failed to toggle photo');
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    }
+
+    // View image
+    function viewImage(src, name) {
+      document.getElementById('modalImage').src = src;
+      document.getElementById('modalInfo').textContent = 'Photo: ' + name;
+      document.getElementById('imageModal').classList.add('active');
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('imageModal').classList.remove('active');
+    }
+
+    // Close modal on outside click
+    document.addEventListener('click', (e) => {
+      const modal = document.getElementById('imageModal');
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhotoBooth Pro</title>
+  <link rel="stylesheet" href="menu.css">
+</head>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: #0f172a;
+  color: #fff;
+  line-height: 1.6;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 5%;
+  background: rgba(30, 41, 59, 0.8);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #38bdf8;
+}
+
+.nav-links {
+  display: flex;
+  list-style: none;
+}
+
+.nav-links li {
+  margin-left: 20px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: white;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+.nav-links a:hover {
+  color: #38bdf8;
+}
+
+/* Hero Section */
+.hero {
+  height: 100vh;
+  background: url("https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1950&q=80") 
+              no-repeat center/cover;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 10%;
+}
+
+.hero h1 {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  color: #fff;
+  text-shadow: 2px 2px 6px rgba(0,0,0,0.7);
+}
+
+.hero p {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+}
+
+.btn {
+  background: #38bdf8;
+  color: #fff;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 30px;
+  font-weight: bold;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: #0ea5e9;
+  cursor: pointer;
+}
+
+/* Booth */
+.booth {
+  padding: 80px 10%;
+  text-align: center;
+}
+
+.booth h2 {
+  font-size: 2.2rem;
+  margin-bottom: 20px;
+  color: #38bdf8;
+}
+
+.booth-container {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+#video, #canvas {
+  border: 3px solid #38bdf8;
+  border-radius: 12px;
+  width: 420px;
+  height: 300px;
+  background: #000;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+
+.controls {
+  margin-top: 20px;
+}
+
+.controls select {
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  margin-left: 10px;
+}
+
+/* Gallery */
+.gallery {
+  padding: 80px 10%;
+  text-align: center;
+  background: #1e293b;
+}
+
+.gallery h2 {
+  font-size: 2.2rem;
+  margin-bottom: 20px;
+  color: #38bdf8;
+}
+
+.gallery-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.gallery-container img {
+  width: 100%;
+  border-radius: 12px;
+  border: 2px solid #38bdf8;
+  transition: 0.3s ease;
+}
+
+.gallery-container img:hover {
+  transform: scale(1.05);
+}
+
+/* Contact */
+.contact {
+  padding: 80px 10%;
+  text-align: center;
+}
+
+.contact h2 {
+  font-size: 2.2rem;
+  margin-bottom: 20px;
+  color: #38bdf8;
+}
+
+form {
+  max-width: 500px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+form input, form textarea {
+  margin: 10px 0;
+  padding: 15px;
+  border-radius: 8px;
+  border: none;
+}
+
+form button {
+  margin-top: 10px;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 20px;
+  background: #0f172a;
+}
+</style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">📸 PhotoBooth Pro</div>
+      <ul class="nav-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#booth">Booth</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero" class="hero">
+    <div class="hero-content">
+      <h1>Capture Memories, Instantly ✨</h1>
+      <p>Experience a modern photo booth with live filters & instant downloads.</p>
+      <a href="#booth" class="btn">Start Booth</a>
+    </div>
+  </section>
+
+  <!-- Booth Section -->
+  <section id="booth" class="booth">
+    <h2>Live Booth</h2>
+    <div class="booth-container">
+      <video id="video" autoplay></video>
+      <canvas id="canvas"></canvas>
+    </div>
+    <div class="controls">
+      <button id="capture" class="btn">📷 Capture</button>
+      <button id="download" class="btn">⬇ Download</button>
+      <button id="upload" class="btn">☁️ Upload</button>
+      <select id="filter">
+        <option value="none">No Filter</option>
+        <option value="grayscale(100%)">Black & White</option>
+        <option value="sepia(100%)">Sepia</option>
+        <option value="contrast(200%)">High Contrast</option>
+        <option value="blur(2px)">Blur</option>
+      </select>
+    </div>
+    <div id="upload-message" style="margin-top:16px; color:#8ee7ff;"></div>
+  </section>
+
+  <!-- Gallery Section -->
+  <section id="gallery" class="gallery">
+    <h2>Captured Moments</h2>
+    <div class="gallery-container" id="gallery-container">
+      <!-- Photos will appear here -->
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="contact">
+    <h2>Get in Touch</h2>
+    <form>
+      <input type="text" placeholder="Your Name" required>
+      <input type="email" placeholder="Your Email" required>
+      <textarea placeholder="Your Message" required></textarea>
+      <button type="submit" class="btn">Send</button>
+    </form>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 PhotoBooth Pro | Designed with ❤️</p>
+  </footer>
+
+  <script src="menu.js"></script>
+  <script>
+  (async function(){
+    const API_URL = 'http://localhost:5000/api';
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureBtn = document.getElementById('capture');
+    const downloadBtn = document.getElementById('download');
+    const uploadBtn = document.getElementById('upload');
+    const filterSel = document.getElementById('filter');
+    const gallery = document.getElementById('gallery-container');
+    const messageEl = document.getElementById('upload-message');
+    const ctx = canvas.getContext('2d');
+    let hasCapture = false;
+
+    video.setAttribute('playsinline','');
+    video.muted = true;
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      video.srcObject = stream;
+      await video.play();
+    } catch (err) {
+      console.error('Camera error', err);
+      alert('Could not access camera. Please allow camera permissions.');
+    }
+
+    // Apply filter preview
+    filterSel.addEventListener('change', () => {
+      const f = filterSel.value;
+      video.style.filter = f === 'none' ? 'none' : f;
+      canvas.style.filter = f === 'none' ? 'none' : f;
+    });
+
+    captureBtn.addEventListener('click', () => {
+      const w = video.videoWidth || 420;
+      const h = video.videoHeight || 300;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.filter = filterSel.value || 'none';
+      ctx.drawImage(video, 0, 0, w, h);
+      hasCapture = true;
+
+      // add to gallery preview
+      const img = document.createElement('img');
+      img.src = canvas.toDataURL('image/png');
+      img.alt = 'Captured photo';
+      img.loading = 'lazy';
+      gallery.prepend(img);
+      messageEl.textContent = 'Photo captured. You can download or upload it now.';
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!hasCapture) {
+        messageEl.textContent = 'Please capture a photo first.';
+        return;
+      }
+      const data = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = data;
+      a.download = 'photobooth.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    uploadBtn.addEventListener('click', async () => {
+      if (!hasCapture) {
+        messageEl.textContent = 'Please capture a photo first.';
+        return;
+      }
+
+      const token = localStorage.getItem('userToken');
+      if (!token) {
+        messageEl.textContent = 'You must be logged in to upload photos.';
+        return;
+      }
+
+      messageEl.textContent = 'Uploading photo...';
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          messageEl.textContent = 'Upload failed: could not create image data.';
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('photo', blob, 'capture.png');
+
+        try {
+          const response = await fetch(`${API_URL}/photos/upload`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`
+            },
+            body: formData
+          });
+
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.error || 'Upload failed');
+          }
+
+          const uploadedUrl = `${API_URL.replace('/api', '')}${result.photo.filePath}`;
+          const img = document.createElement('img');
+          img.src = uploadedUrl;
+          img.alt = 'Uploaded photo';
+          img.loading = 'lazy';
+          gallery.prepend(img);
+          messageEl.textContent = 'Photo uploaded successfully!';
+        } catch (err) {
+          console.error('Upload error', err);
+          messageEl.textContent = `Upload failed: ${err.message}`;
+        }
+      }, 'image/png');
+    });
+  })();
+  </script>
+</body>
+</html>

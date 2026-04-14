@@ -1,0 +1,14 @@
+{
+  "name": "photobooth-pro",
+  "version": "1.0.0",
+  "description": "PhotoBooth Pro - Full Stack Photo Sharing Application",
+  "private": true,
+  "scripts": {
+    "dev": "cd backend && npm run dev",
+    "start": "cd backend && npm start",
+    "install-all": "npm install && cd backend && npm install && cd .."
+  },
+  "keywords": ["photobooth", "photo-sharing"],
+  "author": "",
+  "license": "ISC"
+}
