@@ -466,6 +466,22 @@
       background: #52606d;
     }
 
+    .unfollow-btn {
+      background: #ff6b6b !important;
+    }
+
+    .unfollow-btn:hover {
+      background: #ff5252 !important;
+    }
+
+    .remove-btn {
+      background: #ff4757 !important;
+    }
+
+    .remove-btn:hover {
+      background: #ff3742 !important;
+    }
+
     .empty-state {
       text-align: center;
       padding: 40px;
@@ -912,13 +928,22 @@
     // Load followers
     async function loadFollowers() {
       try {
+        console.log('Loading followers for user:', currentUserId);
         const res = await fetch(`${API_URL}/social/${currentUserId}/followers`, {
           headers: { 'Authorization': `Bearer ${token}` }
-        }).catch(() => null);
+        }).catch((error) => {
+          console.error('Fetch error:', error);
+          return null;
+        });
 
-        if (!res || !res.ok) return;
+        console.log('Followers API response:', res);
+        if (!res || !res.ok) {
+          console.error('API failed:', res?.status, res?.statusText);
+          return;
+        }
 
         const followers = await res.json();
+        console.log('Followers data:', followers);
         let html = '';
 
         if (followers.length === 0) {
@@ -926,15 +951,18 @@
         } else {
           html = followers.map(f => `
             <div class="follower-card">
-              <div class="follower-avatar">${f.follower.username.charAt(0).toUpperCase()}</div>
-              <h4>${f.follower.username}</h4>
-              <p>${f.follower.UserProfile?.fullName || ''}</p>
+              <div class="follower-avatar">${f.followerUser.username.charAt(0).toUpperCase()}</div>
+              <h4>${f.followerUser.username}</h4>
+              <p>${f.followerUser.UserProfile?.fullName || ''}</p>
+              <button class="follow-user-btn remove-btn" onclick="removeFollower(${f.followerId})">Remove</button>
             </div>
           `).join('');
         }
 
         document.getElementById('followersList').innerHTML = html;
-      } catch (error) {}
+      } catch (error) {
+        console.error('Error in loadFollowers:', error);
+      }
     }
 
     // Load following
@@ -957,7 +985,7 @@
               <div class="follower-avatar">${f.followingUser.username.charAt(0).toUpperCase()}</div>
               <h4>${f.followingUser.username}</h4>
               <p>${f.followingUser.UserProfile?.fullName || ''}</p>
-              <button class="follow-user-btn" onclick="unfollowUser(${f.followingId})">Unfollow</button>
+              <button class="follow-user-btn unfollow-btn" onclick="unfollowUser(${f.followingId})">Unfollow</button>
             </div>
           `).join('');
         }
@@ -968,15 +996,42 @@
 
     // Unfollow user
     async function unfollowUser(userId) {
+      if (!confirm('Are you sure you want to unfollow this user?')) return;
+      
       try {
-        await fetch(`${API_URL}/social/${userId}/unfollow`, {
+        const res = await fetch(`${API_URL}/social/${userId}/unfollow`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` }
         });
-        loadFollowing();
-        loadDiscover();
+        if (res.ok) {
+          loadFollowing();
+          loadDiscover();
+          loadFollowerStats(); // Reload stats to update following count
+        } else {
+          alert('Error unfollowing user');
+        }
       } catch (error) {
         alert('Error unfollowing user');
+      }
+    }
+
+    // Remove follower
+    async function removeFollower(followerId) {
+      if (!confirm('Are you sure you want to remove this follower?')) return;
+      
+      try {
+        const res = await fetch(`${API_URL}/social/followers/${followerId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          loadFollowers();
+          loadFollowerStats(); // Reload stats to update follower count
+        } else {
+          alert('Error removing follower');
+        }
+      } catch (error) {
+        alert('Error removing follower');
       }
     }
 

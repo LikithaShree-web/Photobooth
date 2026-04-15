@@ -79,22 +79,43 @@ exports.unfollowUser = async (req, res) => {
   }
 };
 
+// Remove follower
+exports.removeFollower = async (req, res) => {
+  try {
+    const followingId = req.user.id; // The current user
+    const followerId = req.params.followerId; // The follower to remove
+
+    await Follower.destroy({ where: { followerId, followingId } });
+    res.json({ message: 'Follower removed' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to remove follower', message: error.message });
+  }
+};
+
 // Get followers
 exports.getFollowers = async (req, res) => {
   try {
     const userId = req.params.userId;
+    console.log('Getting followers for userId:', userId);
     const followers = await Follower.findAll({
       where: { followingId: userId },
       include: [{
         model: User,
-        as: 'follower',
+        as: 'followerUser',
         attributes: ['id', 'username', 'email'],
+        include: [{
+          model: require('../models/UserProfile'),
+          as: 'UserProfile',
+          attributes: ['fullName']
+        }],
         required: false
       }]
     });
 
+    console.log('Found followers:', followers.length);
     res.json(followers);
   } catch (error) {
+    console.error('Error fetching followers:', error);
     res.status(500).json({ error: 'Failed to fetch followers', message: error.message });
   }
 };

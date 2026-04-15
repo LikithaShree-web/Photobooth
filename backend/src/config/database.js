@@ -75,7 +75,7 @@ const connectDB = async () => {
 
     User.hasMany(Follower, { foreignKey: 'followerId', as: 'following' });
     User.hasMany(Follower, { foreignKey: 'followingId', as: 'followers' });
-    Follower.belongsTo(User, { foreignKey: 'followerId', as: 'follower' });
+    Follower.belongsTo(User, { foreignKey: 'followerId', as: 'followerUser' });
     Follower.belongsTo(User, { foreignKey: 'followingId', as: 'followingUser' });
 
     User.hasMany(Notification, { foreignKey: 'userId' });
